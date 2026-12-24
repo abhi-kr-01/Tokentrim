@@ -12,8 +12,10 @@ export const ModelSchema = z.strictObject({
   inputUsdPerMTok: usdPerMTok,
   outputUsdPerMTok: usdPerMTok,
   /** null = the provider offers no such discount; never guess. */
-  cache: z.strictObject({ writeUsdPerMTok: usdPerMTok, readUsdPerMTok: usdPerMTok }).nullable(),
+  cache: z.strictObject({ writeUsdPerMTok: usdPerMTok, readUsdPerMTok: usdPerMTok, minPrefixTokens: z.number().int().nonnegative() }).nullable(),
   batch: z.strictObject({ inputUsdPerMTok: usdPerMTok, outputUsdPerMTok: usdPerMTok }).nullable(),
+  /** true only if the provider documents that both discounts apply to the same tokens. */
+  batchStacksWithCache: z.boolean(),
   /** A missing task type means the model is not recommended for it. */
   tiers: z.partialRecord(TaskTypeSchema, TierSchema),
   sourceUrl: z.url(),

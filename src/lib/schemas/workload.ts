@@ -30,3 +30,4 @@ export const WorkloadSchema = z.strictObject({
 
 export type WorkloadLine = z.infer<typeof WorkloadLineSchema>;
 export type Workload = z.infer<typeof WorkloadSchema>;
+export type TaskType = z.infer<typeof TaskTypeSchema>;
