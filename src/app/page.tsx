@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { IntakeBox } from "./intake-box";
+import { ShareBox } from "./share-box";
 import type { IntakeResponse } from "../lib/schemas/intake";
 import { CATALOG } from "../lib/catalog";
 import { analyseWorkload } from "../lib/engine";
@@ -117,6 +118,7 @@ export default function Page() {
               : `Meterline could take off a further ${usd(r.committedExtraUsd)} a month, assuming 20% off list price.`}
           </p>
           <p className="mt-2 text-sm text-slate-600">Assumes no caching or batching today, a 90% cache hit rate, and provisional quality tiers.</p>
+          <ShareBox key={JSON.stringify(lines)} workload={{ lines }} efficient={r.cta === "efficient"} />
         </section>)}
     </main>
   );
