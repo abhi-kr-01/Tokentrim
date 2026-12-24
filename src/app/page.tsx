@@ -36,7 +36,7 @@ export default function Page() {
   return (
     <main className="mx-auto max-w-3xl p-4">
       <h1 className="text-3xl font-bold">What should your LLM bill be?</h1>
-      <p className="mt-2 text-slate-700">Estimates from list prices. Only OpenAI and Anthropic are loaded so far.</p>
+      <p className="mt-2 text-slate-700">Estimates from list prices. Prices checked 24 December 2026.</p>
 
       {lines.map((l, i) => (
         <fieldset key={l.id} className="mt-6 grid gap-3 border-t-2 border-slate-900 pt-3 sm:grid-cols-2">
