@@ -2,7 +2,6 @@
 [VERIFY WITH REAL DATA] Most links are third-party copies; replace each with the official pricing page after checking it.
 
 Assumptions and gaps: 1024-token cache minimum everywhere; cache write equals input price for Google, Mistral, DeepSeek and Groq; cache storage fees and long-prompt surcharges are not modelled; DeepSeek uses peak rates; Gemini 3.8 Flash rates are due to rise on 1 January 2027; batch is assumed not to stack with caching outside Anthropic.
-
 - Claude Opus 5.6: input $4 / output $20 per 1M tokens — https://claude.com/pricing — checked 2026-12-24
   - Prompt caching: write $5 / read $0.2; batch: $2 / $10
 - Claude Sonnet 5.6: input $2 / output $10 per 1M tokens — https://claude.com/pricing — checked 2026-12-24
@@ -15,8 +14,8 @@ Assumptions and gaps: 1024-token cache minimum everywhere; cache write equals in
   - Prompt caching: write $2.5 / read $0.1; batch: $1 / $5
 - GPT-6 Luna: input $0.1 / output $0.5 per 1M tokens — https://aistackguides.com/blog/openai-api-pricing-2026 — checked 2026-12-24
   - Prompt caching: write $0.125 / read $0.01; batch: $0.05 / $0.25
-- Gemini 4 Argon: input $4 / output $20 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-24
-  - Prompt caching: not confirmed; batch: $2 / $10
+- Gemini 4 Neon: input $3 / output $15 per 1M tokens — https://benchlm.ai/google/api-pricing — checked 2026-12-24
+  - Prompt caching: not confirmed; batch: $1.5 / $7.5
 - Gemini 3.8 Flash: input $0.75 / output $3.75 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-24
   - Prompt caching: write $0.75 / read $0.075; batch: $0.375 / $1.875
 - Gemini 3.5 Flash-Lite: input $0.3 / output $2.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-24

@@ -53,7 +53,7 @@ export default function Page() {
     ? <strong className="text-amber-800"> (guessed, please check)</strong> : null;
   const patch = (id: string, p: Partial<WorkloadLine>) => setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...p } : l)));
   const parsed = WorkloadSchema.safeParse({ lines });
-  const r = parsed.success && !guessed ? analyseWorkload(parsed.data, CATALOG) : null;
+  const r = parsed.success && !guessed && lines.every((l) => CATALOG.some((m) => m.id === l.modelId)) ? analyseWorkload(parsed.data, CATALOG) : null;
   const levers = (["downgrade", "routing", "caching", "batch"] as const).map((k) => [k, r?.lines.reduce((t, l) => t + l.levers[k], 0) ?? 0] as const);
 
   return (
@@ -96,7 +96,7 @@ export default function Page() {
           <p>Check the values above, especially the guessed ones.</p>
           <button className="mt-2 rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-60" disabled={!parsed.success} onClick={() => review(null)}>Confirm and calculate</button>
         </div>
-      ) : !r ? <p role="status" className="mt-6">Fill in every field with a valid number to see your estimate.</p> : (
+      ) : !r ? <p role="status" className="mt-6">Pick a listed model and fill in every field to see your estimate.</p> : (
         <section aria-label="Results" className="mt-8">
           <dl className="grid gap-4 sm:grid-cols-3">
             {([["Spend per month", r.currentUsd], ["Optimised per month", r.optimisedUsd], ["Savings per year", r.annualSavings]] as const).map(([k, v]) => (
