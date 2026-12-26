@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import { AnimatedUsd } from "./animated-usd";
 import { BrandMark, HandUnderline } from "./brand-mark";
 import { IntakeBox } from "./intake-box";
+import { LeverChart } from "./lever-chart";
 import { ShareBox } from "./share-box";
 import type { IntakeResponse } from "../lib/schemas/intake";
 import { CATALOG, PRICES_CHECKED_ON } from "../lib/catalog";
@@ -74,17 +76,16 @@ function GuessedBadge() {
   );
 }
 
-const LEVER_META = [
-  ["downgrade", "Model downgrade", "pat-solid"],
-  ["routing", "Traffic routing", "pat-stripe"],
-  ["caching", "Prompt caching", "pat-dots"],
-  ["batch", "Batch pricing", "pat-hatch"],
-] as const;
-
 const TRADE_OFF: Record<string, string> = {
   frontier: "Highest capability ceiling, highest token price.",
   mid: "Balanced quality and cost; validate edge cases on your prompts.",
   small: "Lowest cost for high-volume light tasks; not recommended for code or agentic work.",
+};
+
+const TIER_BADGE: Record<string, string> = {
+  frontier: "bg-accent-soft text-accent border-accent/25",
+  mid: "bg-support-soft text-support border-support/25",
+  small: "bg-savings-soft text-savings border-savings/25",
 };
 
 const HOW_IT_WORKS = [
@@ -391,90 +392,105 @@ export default function Page() {
         ) : (
           <section
             aria-labelledby="results-heading"
-            className="paper-card animate-rise space-y-6 rounded-2xl p-5 sm:p-7"
+            className="paper-card animate-rise space-y-7 rounded-2xl p-5 sm:p-8"
           >
-            <h2 id="results-heading" className="font-display text-2xl font-semibold text-ink">
-              Estimated cost breakdown
-            </h2>
-
-            <dl className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-border bg-surface-muted p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Spend per month</dt>
-                <dd className="mt-1 font-display text-3xl font-semibold tabular-nums text-ink">{usd(r.currentUsd)}</dd>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-accent">Your estimate</p>
+                <h2 id="results-heading" className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">
+                  Here&apos;s what you could save
+                </h2>
               </div>
-              <div className="rounded-xl border border-border bg-surface-muted p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Optimised per month</dt>
-                <dd className="mt-1 font-display text-3xl font-semibold tabular-nums text-ink">
+              {r.currentUsd > 0 && r.monthlySavings > 0 && (
+                <span className="rounded-full border border-savings/30 bg-savings-soft px-3.5 py-1 text-sm font-semibold tabular-nums text-savings">
+                  {Math.round((r.monthlySavings / r.currentUsd) * 100)}% lower bill
+                </span>
+              )}
+            </div>
+
+            <dl className="grid gap-4 sm:grid-cols-12">
+              <div className="rounded-2xl border border-savings/30 bg-savings-soft p-5 sm:col-span-6">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-savings">Savings per year</dt>
+                <dd className="mt-1.5 font-display text-4xl font-semibold leading-none tracking-tight tabular-nums text-savings sm:text-5xl">
+                  <AnimatedUsd value={r.annualSavings} />
+                </dd>
+                <p className="mt-2 text-sm tabular-nums text-ink-muted">
+                  About <strong className="font-semibold text-ink">{usd(r.monthlySavings)}/mo</strong> from your own
+                  optimisations
+                </p>
+              </div>
+              <div className="rounded-2xl border border-border bg-surface-muted p-5 sm:col-span-3">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Today / mo</dt>
+                <dd className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
+                  {usd(r.currentUsd)}
+                </dd>
+                <p className="mt-1 text-xs text-ink-muted">At list prices</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-surface-muted p-5 sm:col-span-3">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Optimised / mo</dt>
+                <dd className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
                   {usd(r.optimisedUsd)}
                 </dd>
-              </div>
-              <div className="rounded-xl border border-savings/30 bg-savings-soft p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-savings">Savings per year</dt>
-                <dd className="mt-1 font-display text-3xl font-semibold tabular-nums text-savings">
-                  {usd(r.annualSavings)}
-                </dd>
+                <p className="mt-1 text-xs text-ink-muted">Before Meterline</p>
               </div>
             </dl>
 
-            <div>
-              <h3 className="text-base font-semibold text-ink">Where the monthly savings come from</h3>
-              <p className="mt-1 text-xs text-ink-muted">
-                Levers apply in order (downgrade → routing → caching → batch) so savings are never double-counted.
-              </p>
-              <div className="mt-3 space-y-3">
-                {LEVER_META.map(([k, label, pat]) => {
-                  const v = r.lines.reduce((t, l) => t + l.levers[k], 0);
-                  const pct = r.monthlySavings > 0 ? Math.min(100, (v / r.monthlySavings) * 100) : 0;
-                  return (
-                    <div key={k}>
-                      <div className="flex justify-between text-sm">
-                        <span className="font-medium text-ink">{label}</span>
-                        <span className="font-semibold tabular-nums text-ink">{usd(v)}/mo</span>
-                      </div>
-                      <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-surface-muted">
-                        <div aria-hidden className={`h-full rounded-full ${pat}`} style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <LeverChart
+              totals={{
+                downgrade: r.lines.reduce((t, l) => t + l.levers.downgrade, 0),
+                routing: r.lines.reduce((t, l) => t + l.levers.routing, 0),
+                caching: r.lines.reduce((t, l) => t + l.levers.caching, 0),
+                batch: r.lines.reduce((t, l) => t + l.levers.batch, 0),
+              }}
+              monthlySavings={r.monthlySavings}
+            />
 
             <div className="space-y-4">
+              <h3 className="text-base font-semibold text-ink">Line-by-line breakdown</h3>
               {r.lines.map((x, i) => {
                 const saving = x.currentUsd - x.optimisedUsd;
                 return (
-                  <article key={x.lineId} className="rounded-xl border border-border bg-bg/60 p-4">
+                  <article key={x.lineId} className="rounded-2xl border border-border bg-bg/70 p-4 sm:p-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-base font-semibold text-ink">
+                      <h4 className="font-display text-lg font-semibold text-ink">
                         Workload {i + 1}: {name(lines[i]!.modelId)} → {name(x.recommendedModelId)}
-                      </h3>
-                      <span className="text-sm font-semibold tabular-nums text-savings">
+                      </h4>
+                      <span className="rounded-full bg-savings-soft px-3 py-1 text-xs font-semibold tabular-nums text-savings">
                         Saves {usd(saving)}/mo ({usd(x.currentUsd)} → {usd(x.optimisedUsd)})
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-ink-muted">
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
                       {x.routedModelId
                         ? `Route an assumed 30% of easy requests to ${name(x.routedModelId)} and keep the rest on ${name(x.recommendedModelId)}.`
-                        : `${name(x.recommendedModelId)} is the lowest-cost eligible model that meets your quality setting.`}
+                        : saving > 0
+                          ? `${name(x.recommendedModelId)} is the lowest-cost eligible model that meets your quality bar.`
+                          : `You're already on the lowest-cost eligible model for this quality bar.`}
                     </p>
-                    <h4 className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-muted">
                       Top 3 single-model options (est. with caching &amp; batch)
-                    </h4>
-                    <ul className="mt-2 space-y-1.5 text-sm">
-                      {x.options.map((o) => (
+                    </p>
+                    <ul className="mt-2 grid gap-2">
+                      {x.options.map((o, idx) => (
                         <li
                           key={o.modelId}
-                          className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-surface px-3 py-2"
+                          className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm ${
+                            idx === 0 ? "border-savings/35 bg-savings-soft/45" : "border-border bg-surface"
+                          }`}
                         >
-                          <span>
-                            <strong className="font-semibold text-ink">{name(o.modelId)}</strong>{" "}
-                            <span className="text-xs uppercase text-ink-muted">({o.tier})</span>
-                            <span className="block text-xs text-ink-muted sm:ml-2 sm:inline">
-                              {TRADE_OFF[o.tier]}
-                            </span>
-                          </span>
-                          <span className="font-semibold tabular-nums text-ink">{usd(o.monthlyUsd)}/mo</span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <strong className="font-semibold text-ink">{name(o.modelId)}</strong>
+                              <span
+                                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
+                                  TIER_BADGE[o.tier] ?? "border-border bg-surface-muted text-ink-muted"
+                                }`}
+                              >
+                                {o.tier}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-xs text-ink-muted">{TRADE_OFF[o.tier]}</p>
+                          </div>
+                          <span className="shrink-0 font-semibold tabular-nums text-ink">{usd(o.monthlyUsd)}/mo</span>
                         </li>
                       ))}
                     </ul>
@@ -484,30 +500,47 @@ export default function Page() {
             </div>
 
             <div
-              className={`rounded-xl p-4 text-sm ${
+              className={`rounded-2xl p-5 text-sm leading-relaxed ${
                 r.cta === "meterline"
                   ? "bg-editorial-bg text-editorial-ink"
                   : r.cta === "efficient"
-                    ? "border border-savings/30 bg-savings-soft text-ink"
+                    ? "border border-savings/35 bg-savings-soft text-ink"
                     : "border border-border bg-surface-muted text-ink"
               }`}
             >
               {r.cta === "meterline" ? (
-                <p>
-                  <strong>Talk to Meterline:</strong> capture a further{" "}
-                  <span className="font-semibold tabular-nums">{usd(r.committedExtraUsd)}/mo</span> on top of these
-                  savings (assuming a flat 20% committed-capacity discount off list price).
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-editorial-muted">
+                      Over $1,000/month in savings
+                    </p>
+                    <p className="mt-1 font-display text-xl font-semibold text-editorial-ink">
+                      Talk to Meterline for an extra{" "}
+                      <span className="tabular-nums text-[#65c49b]">{usd(r.committedExtraUsd)}/mo</span>
+                    </p>
+                    <p className="mt-1 text-xs text-editorial-muted">
+                      Assumes a flat 20% committed-capacity discount off list price — kept separate from your headline
+                      savings above.
+                    </p>
+                  </div>
+                  <a
+                    href="#share-heading"
+                    className="inline-flex min-h-[44px] shrink-0 items-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                  >
+                    Save &amp; request a call
+                  </a>
+                </div>
               ) : r.cta === "efficient" ? (
                 <p>
-                  <strong>Nice work — your setup is already lean.</strong> There&apos;s less than $50/month left to
-                  trim right now. Leave your email below if you want a heads-up when prices drop for your stack.
+                  <strong className="font-semibold text-savings">Nice work — your setup is already lean.</strong>{" "}
+                  There&apos;s less than $50/month left to trim right now. Leave your email below and we&apos;ll only
+                  reach out when prices drop for your stack.
                 </p>
               ) : (
                 <p>
                   Meterline committed capacity could take off a further{" "}
-                  <span className="font-semibold tabular-nums">{usd(r.committedExtraUsd)}/mo</span> (assuming 20% off
-                  list price, shown separately from headline savings).
+                  <strong className="font-semibold tabular-nums text-ink">{usd(r.committedExtraUsd)}/mo</strong>{" "}
+                  (assuming a flat 20% off list price, shown separately from your headline savings).
                 </p>
               )}
             </div>
