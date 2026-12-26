@@ -7,7 +7,11 @@ export function ShareBox({ workload, efficient }: { workload: Workload; efficien
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const post = async (url: string, data: unknown) => {
-    const res = await fetch(url, { method: "POST", body: JSON.stringify(data) });
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
     const out = (await res.json()) as { id?: string; emailed?: boolean; error?: string };
     if (!res.ok) throw new Error(out.error);
     return out;

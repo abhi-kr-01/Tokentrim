@@ -12,6 +12,7 @@ async function sendEmail(to: string, link: string): Promise<boolean> {
     body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "TokenTrim <onboarding@resend.dev>", to,
       subject: "Your TokenTrim report", text: `Your LLM cost report: ${link}` }),
   });
+  if (!res.ok) console.error("Resend email failed", { status: res.status });
   return res.ok;
 }
 

@@ -16,8 +16,8 @@ const blank = (): WorkloadLine => ({
 });
 const REVIEW = "tokentrim:review";
 const field = "mt-1 w-full rounded border border-slate-400 bg-white p-2";
-const NUMBERS = [["requestsPerMonth", "Requests per month", 1], ["avgInputTokens", "Input tokens per request", 1],
-  ["avgOutputTokens", "Output tokens per request", 1], ["cachedPrefixShare", "Repeated prefix (%)", 100], ["batchableShare", "Can wait 24h (%)", 100]] as const;
+const NUMBERS = [["requestsPerMonth", "Requests per month", 1, undefined], ["avgInputTokens", "Input tokens per request", 1, undefined],
+  ["avgOutputTokens", "Output tokens per request", 1, undefined], ["cachedPrefixShare", "Repeated prefix (%)", 100, 100], ["batchableShare", "Can wait 24h (%)", 100, 100]] as const;
 
 export default function Page() {
   const [lines, setLines] = useState<WorkloadLine[]>([]);
@@ -80,23 +80,23 @@ export default function Page() {
             <select className={field} value={l.quality} onChange={(e) => patch(l.id, { quality: e.target.value as WorkloadLine["quality"] })}>
               {QUALITY.map((q) => <option key={q} value={q}>{{ frontier: "Must stay frontier", good_enough: "Good enough is fine", cheapest: "Cheapest that works" }[q]}</option>)}</select>
           </label>
-          {NUMBERS.map(([k, label, scale]) => (
+          {NUMBERS.map(([k, label, scale, max]) => (
             <label key={k}>{label}{flag(l.id, k)}
-              <input className={field} type="number" min={0} value={Number.isNaN(l[k]) ? "" : Math.round(l[k] * scale)}
+              <input className={field} type="number" min={0} max={max} value={Number.isNaN(l[k]) ? "" : Math.round(l[k] * scale)}
                 onChange={(e) => patch(l.id, { [k]: e.target.valueAsNumber / scale })} />
             </label>
           ))}
-          {lines.length > 1 && <button className="self-end justify-self-start underline" onClick={() => setLines(lines.filter((x) => x.id !== l.id))}>Remove workload</button>}
+          {lines.length > 1 && <button type="button" className="self-end justify-self-start underline" onClick={() => setLines(lines.filter((x) => x.id !== l.id))}>Remove workload</button>}
         </fieldset>
       ))}
-      <button className="mt-4 rounded border border-slate-900 px-4 py-2" disabled={lines.length >= 10} onClick={() => setLines([...lines, blank()])}>Add workload</button>
+      <button type="button" className="mt-4 rounded border border-slate-900 px-4 py-2" disabled={lines.length >= 10} onClick={() => setLines([...lines, blank()])}>Add workload</button>
 
       {guessed ? (
         <div className="mt-6">
           <p>Check the values above, especially the guessed ones.</p>
-          <button className="mt-2 rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-60" disabled={!parsed.success} onClick={() => review(null)}>Confirm and calculate</button>
+          <button type="button" className="mt-2 rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-60" disabled={!parsed.success} onClick={() => review(null)}>Confirm and calculate</button>
         </div>
-      ) : !r ? <p role="status" className="mt-6">Pick a listed model and fill in every field to see your estimate.</p> : (
+      ) : !r ? <p role="status" className="mt-6">Pick a listed model and fill in every field (percentages 0 to 100) to see your estimate.</p> : (
         <section aria-label="Results" className="mt-8">
           <dl className="grid gap-4 sm:grid-cols-3">
             {([["Spend per month", r.currentUsd], ["Optimised per month", r.optimisedUsd], ["Savings per year", r.annualSavings]] as const).map(([k, v]) => (

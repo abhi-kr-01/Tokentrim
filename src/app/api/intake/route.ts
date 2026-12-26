@@ -6,8 +6,9 @@ const reply = (result: IntakeResult, status = 200) => Response.json(result, { st
 
 export async function POST(req: Request) {
   const { GROQ_API_KEY, DATABASE_URL, AI_INTAKE_DISABLED } = process.env;
+  const disabled = ["1", "true"].includes((AI_INTAKE_DISABLED ?? "").trim().toLowerCase());
   // Fail closed: without a working counter there is no AI call.
-  if (!GROQ_API_KEY || !DATABASE_URL || AI_INTAKE_DISABLED === "1") return reply({ ok: false, reason: "disabled" }, 503);
+  if (!GROQ_API_KEY || !DATABASE_URL || disabled) return reply({ ok: false, reason: "disabled" }, 503);
   const body = IntakeRequestSchema.safeParse(await req.json().catch(() => null));
   if (!body.success) return Response.json({ ok: false, reason: "bad_input" }, { status: 400 });
   try {
