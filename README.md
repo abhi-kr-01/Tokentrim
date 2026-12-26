@@ -15,7 +15,6 @@ TokenTrim estimates what an LLM API bill could be with cheaper models, prompt ca
 ### Mobile viewport
 ![TokenTrim mobile view](docs/screenshot-mobile.jpg)
 
-*(Note: to add a shared report screenshot `/r/[id]`, save one live workload and capture that URL into `docs/screenshot-report.png`.)*
 
 ## Quick start
 ```bash
