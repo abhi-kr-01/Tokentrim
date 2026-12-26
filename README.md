@@ -6,14 +6,17 @@ TokenTrim estimates what an LLM API bill could be with cheaper models, prompt ca
 ## Screenshots and demo
 **Demo video:** `TODO: paste your demo video link here (e.g. Loom / YouTube unlisted URL)`
 
-### Form & AI intake
-![TokenTrim form and plain-English intake](docs/screenshot-form.png)
+### Form, hero & plain-English intake (Light)
+![TokenTrim redesigned hero, 3-step guide, and plain-English intake](docs/screenshots/form-desktop.png)
 
-### Full cost breakdown & results
-![TokenTrim results, lever bars, top 3 options, and FAQ](docs/screenshot-results.png)
+### Cost breakdown & results (Light)
+![TokenTrim redesigned results card with large savings headline and patterned lever chart](docs/screenshots/results-desktop.png)
+
+### Cost breakdown & results (Dark mode)
+![TokenTrim dark mode results card](docs/screenshots/results-dark-desktop.png)
 
 ### Mobile viewport
-![TokenTrim mobile view](docs/screenshot-mobile.jpg)
+![TokenTrim redesigned mobile view](docs/screenshots/mobile-home.jpg)
 
 
 ## Quick start
