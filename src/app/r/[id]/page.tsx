@@ -7,9 +7,18 @@ const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const name = (id: string) => CATALOG.find((m) => m.id === id)?.displayName ?? id;
 
 export async function generateMetadata({ params }: Props) {
-  const r = await getReport((await params).id);
+  const { id } = await params;
+  const r = await getReport(id);
   const title = r ? `${usd(r.annualSavings)} a year in possible LLM savings` : "Report not found";
-  return { title, twitter: { card: "summary_large_image" as const, title }, openGraph: { title } };
+  const description = r
+    ? `Estimated spend ${usd(r.currentUsd)}/mo down to ${usd(r.optimisedUsd)}/mo from list prices, caching and batch pricing.`
+    : "This TokenTrim report could not be found.";
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "article" as const, url: `/r/${id}` },
+    twitter: { card: "summary_large_image" as const, title, description },
+  };
 }
 
 export default async function Report({ params }: Props) {
