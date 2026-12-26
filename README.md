@@ -1,7 +1,7 @@
 # TokenTrim
 TokenTrim estimates what an LLM API bill could be with cheaper models, prompt caching and batch pricing. It is for engineers and founders who pay for LLM APIs and have not revisited their first model choice.
 
-**Live:** https://tokentrimm.vercel.app/
+**Live:** https://tokentrim-chi-three.vercel.app
 
 ## Screenshots and demo
 TODO: screenshot 1 (form)
