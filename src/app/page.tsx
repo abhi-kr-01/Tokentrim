@@ -199,7 +199,7 @@ export default function Page() {
           </div>
         </nav>
 
-        <div className="mt-10 max-w-2xl sm:mt-14">
+        <div className="mt-10 max-w-3xl sm:mt-14">
           <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl">
             See what your LLM bill{" "}
             <span className="relative inline-block whitespace-nowrap">
@@ -411,27 +411,33 @@ export default function Page() {
             <dl className="grid gap-4 sm:grid-cols-12">
               <div className="rounded-2xl border border-savings/30 bg-savings-soft p-5 sm:col-span-6">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-savings">Savings per year</dt>
-                <dd className="mt-1.5 font-display text-4xl font-semibold leading-none tracking-tight tabular-nums text-savings sm:text-5xl">
-                  <AnimatedUsd value={r.annualSavings} />
+                <dd className="mt-1.5">
+                  <span className="block font-display text-4xl font-semibold leading-none tracking-tight tabular-nums text-savings sm:text-5xl">
+                    <AnimatedUsd value={r.annualSavings} />
+                  </span>
+                  <span className="mt-2 block text-sm tabular-nums text-ink-muted">
+                    About <strong className="font-semibold text-ink">{usd(r.monthlySavings)}/mo</strong> from your own
+                    optimisations
+                  </span>
                 </dd>
-                <p className="mt-2 text-sm tabular-nums text-ink-muted">
-                  About <strong className="font-semibold text-ink">{usd(r.monthlySavings)}/mo</strong> from your own
-                  optimisations
-                </p>
               </div>
               <div className="rounded-2xl border border-border bg-surface-muted p-5 sm:col-span-3">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Today / mo</dt>
-                <dd className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
-                  {usd(r.currentUsd)}
+                <dd className="mt-2">
+                  <span className="block font-display text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
+                    {usd(r.currentUsd)}
+                  </span>
+                  <span className="mt-1 block text-xs text-ink-muted">At list prices</span>
                 </dd>
-                <p className="mt-1 text-xs text-ink-muted">At list prices</p>
               </div>
               <div className="rounded-2xl border border-border bg-surface-muted p-5 sm:col-span-3">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Optimised / mo</dt>
-                <dd className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
-                  {usd(r.optimisedUsd)}
+                <dd className="mt-2">
+                  <span className="block font-display text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
+                    {usd(r.optimisedUsd)}
+                  </span>
+                  <span className="mt-1 block text-xs text-ink-muted">Before Meterline</span>
                 </dd>
-                <p className="mt-1 text-xs text-ink-muted">Before Meterline</p>
               </div>
             </dl>
 
