@@ -4,7 +4,7 @@ TokenTrim estimates what an LLM API bill could be with cheaper models, prompt ca
 **Live:** https://tokentrim-chi-three.vercel.app
 
 ## Screenshots and demo
-**Demo video:** `TODO: paste your demo video link here (e.g. Loom / YouTube unlisted URL)`
+**Demo video:** https://youtu.be/LyXTp7yfBaU
 
 ### Form, hero & plain-English intake (Light)
 ![TokenTrim redesigned hero, 3-step guide, and plain-English intake](docs/screenshots/form-desktop.png)
