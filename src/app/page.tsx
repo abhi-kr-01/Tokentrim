@@ -502,7 +502,7 @@ export default function Page() {
             <div
               className={`rounded-2xl p-5 text-sm leading-relaxed ${
                 r.cta === "meterline"
-                  ? "bg-editorial-bg text-editorial-ink"
+                  ? "border border-border-strong/30 bg-editorial-bg text-editorial-ink"
                   : r.cta === "efficient"
                     ? "border border-savings/35 bg-savings-soft text-ink"
                     : "border border-border bg-surface-muted text-ink"

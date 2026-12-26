@@ -143,6 +143,31 @@
   );
 }
 
+@media (prefers-color-scheme: dark) {
+  .pat-stripe {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(20, 18, 16, 0.3) 0,
+      rgba(20, 18, 16, 0.3) 4px,
+      transparent 4px,
+      transparent 9px
+    );
+  }
+  .pat-dots {
+    background-image: radial-gradient(rgba(20, 18, 16, 0.42) 1.4px, transparent 1.4px);
+    background-size: 7px 7px;
+  }
+  .pat-hatch {
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(20, 18, 16, 0.3) 0,
+      rgba(20, 18, 16, 0.3) 2px,
+      transparent 2px,
+      transparent 7px
+    );
+  }
+}
+
 @keyframes gentle-rise {
   from {
     opacity: 0;
