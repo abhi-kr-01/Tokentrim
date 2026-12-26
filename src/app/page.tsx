@@ -32,12 +32,47 @@ const blank = (): WorkloadLine => ({ ...INITIAL_LINE, id: crypto.randomUUID(), l
 const inputCls =
   "mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink transition-colors hover:border-border-strong";
 const NUMBERS = [
-  ["requestsPerMonth", "Requests per month", 1, undefined],
-  ["avgInputTokens", "Input tokens per request", 1, undefined],
-  ["avgOutputTokens", "Output tokens per request", 1, undefined],
-  ["cachedPrefixShare", "Repeated prefix (%)", 100, 100],
-  ["batchableShare", "Can wait 24h (%)", 100, 100],
+  ["requestsPerMonth", "Requests per month", 1, undefined, "Total API calls in a typical 30-day month."],
+  ["avgInputTokens", "Input tokens per request", 1, undefined, "Roughly 4 characters = 1 token (prompt + context)."],
+  ["avgOutputTokens", "Output tokens per request", 1, undefined, "Roughly 4 characters = 1 token (model reply)."],
+  ["cachedPrefixShare", "Repeated prefix (%)", 100, 100, "System prompt or shared context sent every time (0–100)."],
+  ["batchableShare", "Can wait 24h (%)", 100, 100, "Share that could run as an overnight batch job (0–100)."],
 ] as const;
+
+function fieldError(key: (typeof NUMBERS)[number][0], val: number): string | null {
+  if (Number.isNaN(val)) return "Enter a number here.";
+  if (key === "requestsPerMonth") {
+    if (!Number.isInteger(val) || val <= 0) return "Use a whole number greater than 0.";
+  } else if (key === "avgInputTokens") {
+    if (!Number.isInteger(val) || val <= 0) return "Must be at least 1 token.";
+  } else if (key === "avgOutputTokens") {
+    if (!Number.isInteger(val) || val < 0) return "Use 0 or a positive whole number.";
+  } else if (val < 0 || val > 1) {
+    return "Enter a percentage from 0 to 100.";
+  }
+  return null;
+}
+
+function GuessedBadge() {
+  return (
+    <span className="group relative ml-1.5 inline-flex align-middle">
+      <span
+        tabIndex={0}
+        role="note"
+        aria-label="Guessed by AI — double-check this value before calculating"
+        className="inline-flex cursor-help items-center rounded-full border border-warn-border bg-warn-bg px-2 py-0.5 text-[11px] font-semibold leading-none text-warn-ink"
+      >
+        guessed
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-48 -translate-x-1/2 rounded-lg bg-editorial-bg px-2.5 py-1.5 text-center text-[11px] font-medium leading-snug text-editorial-ink shadow-md group-focus-within:block group-hover:block"
+      >
+        Estimated by AI — double-check before calculating
+      </span>
+    </span>
+  );
+}
 
 const LEVER_META = [
   ["downgrade", "Model downgrade", "pat-solid"],
@@ -136,11 +171,8 @@ export default function Page() {
   };
 
   const flag = (id: string, key: string) =>
-    guessed?.[id]?.includes(key) ? (
-      <strong className="ml-1 rounded-full bg-warn-bg px-2 py-0.5 text-xs font-semibold text-warn-ink">
-        guessed
-      </strong>
-    ) : null;
+    guessed?.[id]?.includes(key) ? <GuessedBadge /> : null;
+  const guessedCount = guessed ? Object.values(guessed).reduce((t, arr) => t + arr.length, 0) : 0;
 
   const patch = (id: string, p: Partial<WorkloadLine>) =>
     setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...p } : l)));
@@ -288,20 +320,39 @@ export default function Page() {
                     ))}
                   </select>
                 </label>
-                {NUMBERS.map(([k, label, scale, max]) => (
-                  <label key={k} className="text-sm font-medium text-ink">
-                    {label}
-                    {flag(l.id, k)}
-                    <input
-                      className={inputCls}
-                      type="number"
-                      min={0}
-                      max={max}
-                      value={Number.isNaN(l[k]) ? "" : Math.round(l[k] * scale)}
-                      onChange={(e) => patch(l.id, { [k]: e.target.valueAsNumber / scale })}
-                    />
-                  </label>
-                ))}
+                {NUMBERS.map(([k, label, scale, max, hint]) => {
+                  const err = fieldError(k, l[k]);
+                  const inputId = `${l.id}-${k}`;
+                  const hintId = `${l.id}-${k}-hint`;
+                  const errId = `${l.id}-${k}-err`;
+                  return (
+                    <div key={k} className="min-w-0">
+                      <label htmlFor={inputId} className="block text-sm font-medium text-ink">
+                        {label}
+                        {flag(l.id, k)}
+                      </label>
+                      <input
+                        id={inputId}
+                        className={`${inputCls} ${err ? "border-accent ring-1 ring-accent/30" : ""}`}
+                        type="number"
+                        min={0}
+                        max={max}
+                        aria-invalid={err ? true : undefined}
+                        aria-describedby={err ? `${hintId} ${errId}` : hintId}
+                        value={Number.isNaN(l[k]) ? "" : Math.round(l[k] * scale)}
+                        onChange={(e) => patch(l.id, { [k]: e.target.valueAsNumber / scale })}
+                      />
+                      <p id={hintId} className="mt-1 text-xs leading-snug text-ink-muted">
+                        {hint}
+                      </p>
+                      {err && (
+                        <p id={errId} role="alert" className="mt-1 text-xs font-semibold text-accent">
+                          {err}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </fieldset>
           ))}
@@ -309,17 +360,29 @@ export default function Page() {
 
         {guessed ? (
           <div className="rounded-2xl border border-warn-border bg-warn-bg p-5 sm:p-6">
-            <p className="text-sm font-medium text-warn-ink">
-              Review the extracted fields above, especially those marked <strong>guessed</strong>, before calculating.
+            <p className="text-sm font-semibold text-warn-ink">
+              {guessedCount > 0
+                ? `Quick check: we marked ${guessedCount} ${guessedCount === 1 ? "field" : "fields"} as guessed above.`
+                : "Quick check: review the extracted fields above."}
             </p>
-            <button
-              type="button"
-              className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
-              disabled={!parsed.success}
-              onClick={() => review(null)}
-            >
-              Confirm and calculate
-            </button>
+            <p className="mt-1 text-sm text-warn-ink/90">
+              Edit anything that looks off — once you confirm, we&apos;ll calculate your exact estimate.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
+                disabled={!parsed.success}
+                onClick={() => review(null)}
+              >
+                Looks good, show my savings
+              </button>
+              {!parsed.success && (
+                <span className="text-xs font-medium text-warn-ink">
+                  Fix any highlighted fields above to continue.
+                </span>
+              )}
+            </div>
           </div>
         ) : !r ? (
           <p role="status" className="paper-card rounded-2xl p-5 text-sm text-ink-muted">
