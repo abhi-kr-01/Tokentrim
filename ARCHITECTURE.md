@@ -27,7 +27,7 @@ Next.js and strict TypeScript give one codebase for the UI, server routes and pr
 - 5 AI calls per IP per day and 100 in total.
 - When a cap is hit, `/api/intake` returns HTTP `429` (`rate_limited` or `spend_cap`) before calling Groq, and the UI shows a clear fallback message pointing to the manual form.
 - If `AI_INTAKE_DISABLED=true` (or `1`), `GROQ_API_KEY` is missing, or Neon is unreachable, `/api/intake` fails closed with HTTP `503` (`disabled`) and never calls Groq.
-- Even at paid `openai/gpt-oss-120b` rates (to be verified on Groq's official pricing page in `PRICING_SOURCES.md`), 100 calls/day with capped input and output stays far below `$5/day`. The Groq account is also on the free tier with no payment method, so it cannot be billed.
+- Even at paid `openai/gpt-oss-120b` rates on Groq (`$0.33` input / `$0.71` output per 1M tokens, checked `2026-12-26`), 100 calls/day capped at 2,000 input chars (~1,500 total input tokens incl. system prompt) and 2,000 output tokens costs at most `~$0.19/day` — over 25× below the `$5/day` cap. The Groq account is also on the free tier with no payment method, so it cannot be billed.
 - Results need no network call.
 
 ## At 10,000 reports a day
