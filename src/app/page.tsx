@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { BrandMark, HandUnderline } from "./brand-mark";
 import { IntakeBox } from "./intake-box";
 import { ShareBox } from "./share-box";
 import type { IntakeResponse } from "../lib/schemas/intake";
@@ -28,7 +29,8 @@ const INITIAL_LINE: WorkloadLine = {
 };
 const blank = (): WorkloadLine => ({ ...INITIAL_LINE, id: crypto.randomUUID(), label: "" });
 
-const inputCls = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
+const inputCls =
+  "mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink transition-colors hover:border-border-strong";
 const NUMBERS = [
   ["requestsPerMonth", "Requests per month", 1, undefined],
   ["avgInputTokens", "Input tokens per request", 1, undefined],
@@ -38,10 +40,10 @@ const NUMBERS = [
 ] as const;
 
 const LEVER_META = [
-  ["downgrade", "Model downgrade", "bg-emerald-700"],
-  ["routing", "Traffic routing", "bg-sky-700"],
-  ["caching", "Prompt caching", "bg-amber-600"],
-  ["batch", "Batch pricing", "bg-slate-700"],
+  ["downgrade", "Model downgrade", "pat-solid"],
+  ["routing", "Traffic routing", "pat-stripe"],
+  ["caching", "Prompt caching", "pat-dots"],
+  ["batch", "Batch pricing", "pat-hatch"],
 ] as const;
 
 const TRADE_OFF: Record<string, string> = {
@@ -49,6 +51,12 @@ const TRADE_OFF: Record<string, string> = {
   mid: "Balanced quality and cost; validate edge cases on your prompts.",
   small: "Lowest cost for high-volume light tasks; not recommended for code or agentic work.",
 };
+
+const HOW_IT_WORKS = [
+  { n: "1", title: "Tell us what you run", body: "Write it in plain English, or fill in the editable fields by hand." },
+  { n: "2", title: "Check any guesses", body: "Anything the AI inferred is flagged clearly so you stay in control." },
+  { n: "3", title: "See honest savings", body: "Deterministic math shows each lever separately, ready to screenshot or share." },
+] as const;
 
 const FAQ = [
   {
@@ -129,7 +137,9 @@ export default function Page() {
 
   const flag = (id: string, key: string) =>
     guessed?.[id]?.includes(key) ? (
-      <strong className="font-semibold text-amber-900"> (guessed, check)</strong>
+      <strong className="ml-1 rounded-full bg-warn-bg px-2 py-0.5 text-xs font-semibold text-warn-ink">
+        guessed
+      </strong>
     ) : null;
 
   const patch = (id: string, p: Partial<WorkloadLine>) =>
@@ -142,58 +152,84 @@ export default function Page() {
       : null;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <header className="mb-8">
-        <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-slate-900">
-            <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-700" />
-            TokenTrim
-          </span>
-          <span className="text-xs text-slate-600">Prices checked {PRICES_CHECKED_ON}</span>
-        </div>
-        <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          See what your LLM bill should be
-        </h1>
-        <p className="mt-3 max-w-2xl text-base text-slate-700">
-          Describe your workload and compare cheaper models, caching and batch pricing. Free, with no login.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <a
-            href="#intake"
-            className="inline-flex items-center rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            Estimate my savings
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+      <header className="mb-10 sm:mb-12">
+        <nav aria-label="Primary" className="flex flex-wrap items-center justify-between gap-3">
+          <a href="/" className="inline-flex min-h-[44px] items-center gap-2.5 text-base font-bold tracking-tight text-ink">
+            <BrandMark className="h-8 w-8" />
+            <span className="font-display text-lg font-semibold">TokenTrim</span>
           </a>
-          <span className="text-xs text-slate-600">No login required · Deterministic cost math</span>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-ink-muted">
+              Prices checked {PRICES_CHECKED_ON}
+            </span>
+          </div>
+        </nav>
+
+        <div className="mt-10 max-w-2xl sm:mt-14">
+          <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+            See what your LLM bill{" "}
+            <span className="relative inline-block whitespace-nowrap">
+              should
+              <HandUnderline className="absolute -bottom-1.5 left-0 h-3 w-full" />
+            </span>{" "}
+            be
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            Describe your workload and compare cheaper models, caching and batch pricing. Free, with no login.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <a
+              href="#intake"
+              className="inline-flex min-h-[48px] items-center rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-accent-ink shadow-sm transition-all hover:bg-accent-hover"
+            >
+              Estimate my savings
+            </a>
+            <span className="text-sm text-ink-muted">No login · Deterministic math</span>
+          </div>
         </div>
+
+        <ol className="mt-10 grid gap-4 border-y border-border py-6 sm:grid-cols-3 sm:gap-6">
+          {HOW_IT_WORKS.map((step) => (
+            <li key={step.n} className="flex items-start gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted font-display text-sm font-semibold text-accent">
+                {step.n}
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-ink">{step.title}</p>
+                <p className="mt-0.5 text-sm leading-snug text-ink-muted">{step.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </header>
 
-      <main id="main" className="space-y-6">
+      <main id="main" className="space-y-8">
         <IntakeBox onExtract={fill} />
 
         <section aria-labelledby="workloads-heading" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="workloads-heading" className="text-xl font-semibold text-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="workloads-heading" className="font-display text-2xl font-semibold text-ink">
               Your workloads
             </h2>
             <button
               type="button"
-              className="rounded-lg border border-slate-900 bg-white px-4 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted disabled:opacity-50"
               disabled={lines.length >= 10}
               onClick={() => setLines([...lines, blank()])}
             >
-              Add workload
+              + Add workload
             </button>
           </div>
 
           {lines.map((l, i) => (
-            <fieldset key={l.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                <legend className="text-base font-semibold text-slate-900">Workload {i + 1}</legend>
+            <fieldset key={l.id} className="paper-card min-w-0 rounded-2xl p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+                <legend className="text-base font-semibold text-ink">Workload {i + 1}</legend>
                 {lines.length > 1 && (
                   <button
                     type="button"
-                    className="text-sm font-medium text-slate-700 underline hover:text-slate-900"
+                    className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-ink-muted underline hover:text-ink"
                     onClick={() => setLines(lines.filter((x) => x.id !== l.id))}
                   >
                     Remove
@@ -201,7 +237,7 @@ export default function Page() {
                 )}
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="text-sm font-medium text-slate-800">
+                <label className="text-sm font-medium text-ink">
                   Model{flag(l.id, "modelId")}
                   <select
                     className={inputCls}
@@ -218,7 +254,7 @@ export default function Page() {
                     ))}
                   </select>
                 </label>
-                <label className="text-sm font-medium text-slate-800">
+                <label className="text-sm font-medium text-ink">
                   Task{flag(l.id, "taskType")}
                   <select
                     className={inputCls}
@@ -232,7 +268,7 @@ export default function Page() {
                     ))}
                   </select>
                 </label>
-                <label className="text-sm font-medium text-slate-800">
+                <label className="text-sm font-medium text-ink">
                   Quality needed{flag(l.id, "quality")}
                   <select
                     className={inputCls}
@@ -253,7 +289,7 @@ export default function Page() {
                   </select>
                 </label>
                 {NUMBERS.map(([k, label, scale, max]) => (
-                  <label key={k} className="text-sm font-medium text-slate-800">
+                  <label key={k} className="text-sm font-medium text-ink">
                     {label}
                     {flag(l.id, k)}
                     <input
@@ -272,13 +308,13 @@ export default function Page() {
         </section>
 
         {guessed ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 p-5">
-            <p className="text-sm font-medium text-amber-950">
+          <div className="rounded-2xl border border-warn-border bg-warn-bg p-5 sm:p-6">
+            <p className="text-sm font-medium text-warn-ink">
               Review the extracted fields above, especially those marked <strong>guessed</strong>, before calculating.
             </p>
             <button
               type="button"
-              className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
               disabled={!parsed.success}
               onClick={() => review(null)}
             >
@@ -286,50 +322,54 @@ export default function Page() {
             </button>
           </div>
         ) : !r ? (
-          <p role="status" className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
-            Pick a listed model and fill in every field (percentages 0 to 100) to see your estimate.
+          <p role="status" className="paper-card rounded-2xl p-5 text-sm text-ink-muted">
+            Pick a model and enter valid numbers (0–100% for shares) and we&apos;ll crunch it right away.
           </p>
         ) : (
           <section
             aria-labelledby="results-heading"
-            className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="paper-card animate-rise space-y-6 rounded-2xl p-5 sm:p-7"
           >
-            <h2 id="results-heading" className="text-xl font-semibold text-slate-900">
+            <h2 id="results-heading" className="font-display text-2xl font-semibold text-ink">
               Estimated cost breakdown
             </h2>
 
             <dl className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600">Spend per month</dt>
-                <dd className="mt-1 text-3xl font-bold tabular-nums text-slate-900">{usd(r.currentUsd)}</dd>
+              <div className="rounded-xl border border-border bg-surface-muted p-4">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Spend per month</dt>
+                <dd className="mt-1 font-display text-3xl font-semibold tabular-nums text-ink">{usd(r.currentUsd)}</dd>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600">Optimised per month</dt>
-                <dd className="mt-1 text-3xl font-bold tabular-nums text-slate-900">{usd(r.optimisedUsd)}</dd>
+              <div className="rounded-xl border border-border bg-surface-muted p-4">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Optimised per month</dt>
+                <dd className="mt-1 font-display text-3xl font-semibold tabular-nums text-ink">
+                  {usd(r.optimisedUsd)}
+                </dd>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-emerald-900">Savings per year</dt>
-                <dd className="mt-1 text-3xl font-bold tabular-nums text-emerald-800">{usd(r.annualSavings)}</dd>
+              <div className="rounded-xl border border-savings/30 bg-savings-soft p-4">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-savings">Savings per year</dt>
+                <dd className="mt-1 font-display text-3xl font-semibold tabular-nums text-savings">
+                  {usd(r.annualSavings)}
+                </dd>
               </div>
             </dl>
 
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Where the monthly savings come from</h3>
-              <p className="mt-1 text-xs text-slate-600">
+              <h3 className="text-base font-semibold text-ink">Where the monthly savings come from</h3>
+              <p className="mt-1 text-xs text-ink-muted">
                 Levers apply in order (downgrade → routing → caching → batch) so savings are never double-counted.
               </p>
               <div className="mt-3 space-y-3">
-                {LEVER_META.map(([k, label, barColor]) => {
+                {LEVER_META.map(([k, label, pat]) => {
                   const v = r.lines.reduce((t, l) => t + l.levers[k], 0);
                   const pct = r.monthlySavings > 0 ? Math.min(100, (v / r.monthlySavings) * 100) : 0;
                   return (
                     <div key={k}>
                       <div className="flex justify-between text-sm">
-                        <span className="font-medium text-slate-800">{label}</span>
-                        <span className="font-semibold tabular-nums text-slate-900">{usd(v)}/mo</span>
+                        <span className="font-medium text-ink">{label}</span>
+                        <span className="font-semibold tabular-nums text-ink">{usd(v)}/mo</span>
                       </div>
-                      <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                        <div aria-hidden className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
+                      <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-surface-muted">
+                        <div aria-hidden className={`h-full rounded-full ${pat}`} style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -341,37 +381,37 @@ export default function Page() {
               {r.lines.map((x, i) => {
                 const saving = x.currentUsd - x.optimisedUsd;
                 return (
-                  <article key={x.lineId} className="rounded-lg border border-slate-200 p-4">
+                  <article key={x.lineId} className="rounded-xl border border-border bg-bg/60 p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-base font-semibold text-slate-900">
+                      <h3 className="text-base font-semibold text-ink">
                         Workload {i + 1}: {name(lines[i]!.modelId)} → {name(x.recommendedModelId)}
                       </h3>
-                      <span className="text-sm font-semibold tabular-nums text-emerald-800">
+                      <span className="text-sm font-semibold tabular-nums text-savings">
                         Saves {usd(saving)}/mo ({usd(x.currentUsd)} → {usd(x.optimisedUsd)})
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-700">
+                    <p className="mt-1 text-sm text-ink-muted">
                       {x.routedModelId
                         ? `Route an assumed 30% of easy requests to ${name(x.routedModelId)} and keep the rest on ${name(x.recommendedModelId)}.`
                         : `${name(x.recommendedModelId)} is the lowest-cost eligible model that meets your quality setting.`}
                     </p>
-                    <h4 className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    <h4 className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
                       Top 3 single-model options (est. with caching &amp; batch)
                     </h4>
                     <ul className="mt-2 space-y-1.5 text-sm">
                       {x.options.map((o) => (
                         <li
                           key={o.modelId}
-                          className="flex flex-wrap items-baseline justify-between gap-2 rounded bg-slate-50 px-3 py-2"
+                          className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-surface px-3 py-2"
                         >
                           <span>
-                            <strong className="font-semibold text-slate-900">{name(o.modelId)}</strong>{" "}
-                            <span className="text-xs uppercase text-slate-600">({o.tier})</span>
-                            <span className="block text-xs text-slate-600 sm:ml-2 sm:inline">
+                            <strong className="font-semibold text-ink">{name(o.modelId)}</strong>{" "}
+                            <span className="text-xs uppercase text-ink-muted">({o.tier})</span>
+                            <span className="block text-xs text-ink-muted sm:ml-2 sm:inline">
                               {TRADE_OFF[o.tier]}
                             </span>
                           </span>
-                          <span className="font-semibold tabular-nums text-slate-900">{usd(o.monthlyUsd)}/mo</span>
+                          <span className="font-semibold tabular-nums text-ink">{usd(o.monthlyUsd)}/mo</span>
                         </li>
                       ))}
                     </ul>
@@ -381,35 +421,35 @@ export default function Page() {
             </div>
 
             <div
-              className={`rounded-lg p-4 text-sm ${
+              className={`rounded-xl p-4 text-sm ${
                 r.cta === "meterline"
-                  ? "border border-slate-900 bg-slate-900 text-white"
+                  ? "bg-editorial-bg text-editorial-ink"
                   : r.cta === "efficient"
-                    ? "border border-emerald-200 bg-emerald-50 text-emerald-950"
-                    : "border border-slate-200 bg-slate-100 text-slate-900"
+                    ? "border border-savings/30 bg-savings-soft text-ink"
+                    : "border border-border bg-surface-muted text-ink"
               }`}
             >
               {r.cta === "meterline" ? (
                 <p>
                   <strong>Talk to Meterline:</strong> capture a further{" "}
-                  <span className="tabular-nums font-semibold">{usd(r.committedExtraUsd)}/mo</span> on top of these
+                  <span className="font-semibold tabular-nums">{usd(r.committedExtraUsd)}/mo</span> on top of these
                   savings (assuming a flat 20% committed-capacity discount off list price).
                 </p>
               ) : r.cta === "efficient" ? (
                 <p>
-                  <strong>Already efficient:</strong> there is less than $50/mo left to save here. Leave your email
-                  below if you want to hear when prices drop for your stack.
+                  <strong>Nice work — your setup is already lean.</strong> There&apos;s less than $50/month left to
+                  trim right now. Leave your email below if you want a heads-up when prices drop for your stack.
                 </p>
               ) : (
                 <p>
                   Meterline committed capacity could take off a further{" "}
-                  <span className="tabular-nums font-semibold">{usd(r.committedExtraUsd)}/mo</span> (assuming 20% off
+                  <span className="font-semibold tabular-nums">{usd(r.committedExtraUsd)}/mo</span> (assuming 20% off
                   list price, shown separately from headline savings).
                 </p>
               )}
             </div>
 
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-ink-muted">
               Assumes no caching or batching today, a 90% cache hit rate, 30% routable easy traffic for mixed tasks,
               and quality tiers documented in MODEL_TIERS.md.
             </p>
@@ -418,39 +458,48 @@ export default function Page() {
           </section>
         )}
 
-        <aside aria-label="Illustrative quote" className="rounded-xl border border-dashed border-slate-300 bg-white p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Mocked social proof (not a real customer)
+        <aside
+          aria-label="Mocked quote"
+          className="rounded-2xl border border-dashed border-border-strong bg-surface-muted/70 px-6 py-5"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Mocked social proof — illustrative example, not a real customer
           </p>
-          <blockquote className="mt-2 text-base italic text-slate-800">
+          <blockquote className="mt-2 font-display text-lg leading-snug text-ink sm:text-xl">
             &ldquo;We had been sending ticket tags to our most expensive model.&rdquo;
           </blockquote>
-          <p className="mt-1 text-sm text-slate-600">— Mock quote, engineering lead</p>
+          <p className="mt-1.5 text-sm text-ink-muted">— Mock quote, engineering lead</p>
         </aside>
 
-        <section aria-labelledby="faq-heading" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 id="faq-heading" className="text-xl font-semibold text-slate-900">
-            Frequently asked questions
+        <section aria-labelledby="faq-heading" className="paper-card rounded-2xl p-5 sm:p-7">
+          <h2 id="faq-heading" className="font-display text-2xl font-semibold text-ink">
+            Questions people ask
           </h2>
-          <div className="mt-4 divide-y divide-slate-200">
+          <div className="mt-4 divide-y divide-border">
             {FAQ.map((item) => (
-              <details key={item.q} className="group py-3">
-                <summary className="cursor-pointer list-none text-sm font-semibold text-slate-900 flex items-center justify-between gap-2">
+              <details key={item.q} className="group py-3.5">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink sm:text-base">
                   <span>{item.q}</span>
-                  <span aria-hidden className="text-slate-500 transition-transform group-open:rotate-45">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-base text-ink-muted transition-transform group-open:rotate-45"
+                  >
                     +
                   </span>
                 </summary>
-                <p className="mt-2 text-sm text-slate-700">{item.a}</p>
+                <p className="mt-1.5 max-w-2xl pb-1 text-sm leading-relaxed text-ink-muted">{item.a}</p>
               </details>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-600">
-        TokenTrim · Built for Meterline (fictional company) · Estimates from official provider list prices checked{" "}
-        {PRICES_CHECKED_ON}.
+      <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-xs text-ink-muted">
+        <span className="inline-flex items-center gap-2 font-medium text-ink">
+          <BrandMark className="h-5 w-5" />
+          TokenTrim
+        </span>
+        <span>Built for Meterline (fictional company) · Official list prices checked {PRICES_CHECKED_ON}.</span>
       </footer>
     </div>
   );
