@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { IntakeBox } from "./intake-box";
 import { ShareBox } from "./share-box";
 import type { IntakeResponse } from "../lib/schemas/intake";
-import { CATALOG } from "../lib/catalog";
+import { CATALOG, PRICES_CHECKED_ON } from "../lib/catalog";
 import { analyseWorkload } from "../lib/engine";
 import { QUALITY, TASK_TYPES, WorkloadSchema, type WorkloadLine } from "../lib/schemas/workload";
 
@@ -59,7 +59,7 @@ export default function Page() {
   return (
     <main className="mx-auto max-w-3xl p-4">
       <h1 className="text-3xl font-bold">What should your LLM bill be?</h1>
-      <p className="mt-2 text-slate-700">Estimates from list prices. Prices checked 24 December 2026.</p>
+      <p className="mt-2 text-slate-700">Estimates from list prices. Prices checked {PRICES_CHECKED_ON}.</p>
 
       <IntakeBox onExtract={fill} />
 
