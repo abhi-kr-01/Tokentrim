@@ -187,7 +187,7 @@ export default function Page() {
           </div>
 
           {lines.map((l, i) => (
-            <fieldset key={l.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <fieldset key={l.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <legend className="text-base font-semibold text-slate-900">Workload {i + 1}</legend>
                 {lines.length > 1 && (
@@ -356,7 +356,7 @@ export default function Page() {
                         : `${name(x.recommendedModelId)} is the lowest-cost eligible model that meets your quality setting.`}
                     </p>
                     <h4 className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-600">
-                      Top 3 eligible options
+                      Top 3 single-model options (est. with caching &amp; batch)
                     </h4>
                     <ul className="mt-2 space-y-1.5 text-sm">
                       {x.options.map((o) => (
